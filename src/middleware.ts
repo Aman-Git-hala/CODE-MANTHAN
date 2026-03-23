@@ -37,16 +37,25 @@ export async function middleware(request: NextRequest) {
     // Refresh session if it exists
     const { data: { user } } = await supabase.auth.getUser()
 
+    const pathname = request.nextUrl.pathname
+    const isLogin = pathname.startsWith('/login')
+    const isApi = pathname.startsWith('/api')
+    const isStatic = pathname.match(/\.(.*)$/)
+
+    // 1. Redirect unauthenticated users to login
+    if (!user && !isLogin && !isApi && !isStatic) {
+        const url = request.nextUrl.clone()
+        url.pathname = '/login'
+        return NextResponse.redirect(url)
+    }
+
+    // 2. Redirect authenticated users with incomplete profiles to setup
     if (user) {
         const hasName = !!user.user_metadata?.full_name
         const hasYear = !!user.user_metadata?.year
         const isProfileComplete = hasName && hasYear
         
-        const pathname = request.nextUrl.pathname
         const isSetupPage = pathname === '/setup'
-        const isLogin = pathname.startsWith('/login')
-        const isApi = pathname.startsWith('/api')
-        const isStatic = pathname.match(/\.(.*)$/)
 
         if (!isProfileComplete && !isSetupPage && !isLogin && !isApi && !isStatic) {
             const url = request.nextUrl.clone()
