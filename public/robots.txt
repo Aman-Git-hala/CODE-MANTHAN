@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+
+# Only allow public pages
+Allow: /problems
+Allow: /contests
+Allow: /leaderboard
+
+# Disallow private user routes
+Disallow: /login
+Disallow: /setup
+Disallow: /api/
+Disallow: /library
+
+Sitemap: https://yourdomain.com/sitemap.xml
